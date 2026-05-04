@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — BigBean</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body { background: #f8f4ef; }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .dash-sidebar {
+      background: var(--roast);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 260px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(232,168,73,0.1);
+    }
+
+    .dash-brand {
+      padding: 1.8rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .dash-brand .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--honey);
+      font-weight: 700;
+    }
+
+    .dash-brand .logo span { color: var(--cream); }
+    .dash-brand .role-tag { font-size: 0.7rem; color: rgba(245,230,208,0.4); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.2rem; }
+
+    .dash-nav { padding: 1rem 0; flex: 1; overflow-y: auto; }
+
+    .nav-section-label {
+      padding: 0.5rem 1.5rem 0.2rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245,230,208,0.25);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.7rem 1.5rem;
+      color: rgba(245,230,208,0.6);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--cream); }
+
+    .nav-item.active {
+      background: rgba(232,168,73,0.1);
+      color: var(--honey);
+      border-left-color: var(--honey);
+    }
+
+    .nav-item i { width: 18px; font-size: 0.88rem; }
+
+    .dash-footer { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.8rem; }
+    .user-avatar { width: 36px; height: 36px; background: var(--honey); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: var(--espresso); }
+    .user-name { font-size: 0.83rem; color: var(--cream); font-weight: 500; }
+    .user-role { font-size: 0.7rem; color: var(--text-light); }
+    .logout-btn { width: 100%; padding: 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgba(245,230,208,0.55); border-radius: var(--radius); cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
+    .logout-btn:hover { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    .dash-main { margin-left: 260px; padding: 2rem; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 { font-size: 1.7rem; color: var(--espresso); }
+
+    /* ---- KPI CARDS ---- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.gold::before { background: var(--honey); }
+    .kpi-card.blue::before { background: #3b82f6; }
+    .kpi-card.green::before { background: #22c55e; }
+    .kpi-card.purple::before { background: #8b5cf6; }
+
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-light); margin-bottom: 0.5rem; }
+    .kpi-value { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; color: var(--espresso); line-height: 1; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-light); margin-top: 0.3rem; }
+
+    /* ---- MENU MANAGEMENT ---- */
+    .menu-mgmt-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .add-item-form { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .add-item-form h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--espresso); margin-bottom: 1.5rem; }
+
+    .item-list-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .item-list-card .card-head { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .item-list-card .card-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--espresso); }
+
+    /* ---- SALES ---- */
+    .sales-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .sales-chart-area { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .sales-chart-area h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--espresso); margin-bottom: 1rem; }
+
+    .bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 140px; padding: 0 0.5rem; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar { width: 100%; background: var(--honey); border-radius: 4px 4px 0 0; transition: height 0.6s ease; min-height: 4px; }
+    .bar-label { font-size: 0.65rem; color: var(--text-light); }
+
+    /* ---- PROMOTIONS ---- */
+    .promo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .promo-card { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .promo-card .promo-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--espresso); }
+    .promo-card .promo-discount { font-size: 1.5rem; font-weight: 700; color: var(--copper); margin: 0.3rem 0; }
+    .promo-card .promo-desc { font-size: 0.82rem; color: var(--text-light); }
+
+    /* ---- AUDIT ---- */
+    .audit-list { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .audit-row { padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 1.5rem; align-items: center; font-size: 0.82rem; }
+    .audit-row:last-child { border-bottom: none; }
+    .audit-time { color: var(--text-light); min-width: 120px; }
+    .audit-action { flex: 1; color: var(--text-mid); }
+    .audit-user { color: var(--copper); font-weight: 500; }
+
+    /* Tabs */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    @media (max-width: 900px) {
+      .dash-sidebar { display: none; }
+      .dash-main { margin-left: 0; padding: 1rem; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .menu-mgmt-grid { grid-template-columns: 1fr; }
+      .sales-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar">
+    <div class="dash-brand">
+      <div class="logo">Big<span>Bean</span></div>
+      <div class="role-tag">🛠 Manager Dashboard</div>
+    </div>
+
+    <nav class="dash-nav">
+      <div class="nav-section-label">Overview</div>
+      <a class="nav-item active" onclick="showSection('overview')"><i class="fas fa-chart-bar"></i> Sales Overview</a>
+
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item" onclick="showSection('menu')"><i class="fas fa-utensils"></i> Menu Management</a>
+      <a class="nav-item" onclick="showSection('orders')"><i class="fas fa-receipt"></i> Order History</a>
+      <a class="nav-item" onclick="showSection('promotions')"><i class="fas fa-tag"></i> Promotions</a>
+
+      <div class="nav-section-label">System</div>
+      <a class="nav-item" onclick="showSection('users')"><i class="fas fa-users-cog"></i> User Roles (RBAC)</a>
+      <a class="nav-item" onclick="showSection('config')"><i class="fas fa-sliders-h"></i> System Config</a>
+      <a class="nav-item" onclick="showSection('audit')"><i class="fas fa-shield-alt"></i> Audit Trail</a>
+
+      <div class="nav-section-label">Navigation</div>
+      <a class="nav-item" href="index.html"><i class="fas fa-home"></i> Website</a>
+    </nav>
+
+    <div class="dash-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-name">Admin</div>
+          <div class="user-role">Store Manager</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <!-- OVERVIEW -->
+    <div id="section-overview" class="section active">
+      <div class="page-header">
+        <h1>Sales Overview</h1>
+        <span style="font-size:.82rem;color:var(--text-light)" id="today-date"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card gold">
+          <div class="kpi-label">Today's Revenue</div>
+          <div class="kpi-value" id="kpi-revenue">Php 0</div>
+          <div class="kpi-sub" id="kpi-revenue-sub">No orders today</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Total Orders Today</div>
+          <div class="kpi-value" id="kpi-orders">0</div>
+          <div class="kpi-sub">Orders placed</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value" id="kpi-completed">0</div>
+          <div class="kpi-sub">Successfully served</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Avg. Order Value</div>
+          <div class="kpi-value" id="kpi-avg">Php 0</div>
+          <div class="kpi-sub">Per transaction</div>
+        </div>
+      </div>
+
+      <div class="sales-grid">
+        <div class="sales-chart-area">
+          <h3>Sales by Hour (Today)</h3>
+          <div class="bar-chart" id="hourly-chart"></div>
+        </div>
+        <div class="sales-chart-area">
+          <h3>Top Selling Items</h3>
+          <div id="top-items-list"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem">
+        <div class="sales-chart-area">
+          <h3>Recent Orders</h3>
+          <div id="recent-orders-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU MANAGEMENT -->
+    <div id="section-menu" class="section">
+      <div class="page-header">
+        <h1>Menu Management</h1>
+      </div>
+      <div class="menu-mgmt-grid">
+        <div class="add-item-form">
+          <h3>Add New Item</h3>
+          <div class="form-group"><label>Item Name</label><input type="text" id="new-item-name" placeholder="e.g. Matcha Latte"></div>
+          <div class="form-group"><label>Price (PHP)</label><input type="number" id="new-item-price" placeholder="120" min="1"></div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="new-item-cat">
+              <option value="hot">Hot Drinks</option>
+              <option value="iced">Iced Drinks</option>
+              <option value="blended">Blended</option>
+              <option value="food">Food & Sides</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Description</label><input type="text" id="new-item-desc" placeholder="Brief description..."></div>
+          <div class="form-group"><label>Image URL (optional)</label><input type="text" id="new-item-img" placeholder="https://..."></div>
+          <button class="btn btn-primary" style="width:100%" onclick="addMenuItem()">
+            <i class="fas fa-plus"></i> Add to Menu
+          </button>
+        </div>
+
+        <div class="item-list-card">
+          <div class="card-head">
+            <h3>Current Menu Items</h3>
+            <span style="font-size:.82rem;color:var(--text-light)" id="menu-count">Loading…</span>
+          </div>
+          <div id="admin-menu-list">
+            <div class="loader"><div class="spin"></div> Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div id="section-orders" class="section">
+      <div class="page-header">
+        <h1>Order History & Reports</h1>
+        <button class="btn btn-outline btn-sm" onclick="exportOrders()"><i class="fas fa-download"></i> Export CSV</button>
+      </div>
+      <div class="card">
+        <div id="order-history-table"></div>
+      </div>
+    </div>
+
+    <!-- PROMOTIONS -->
+    <div id="section-promotions" class="section">
+      <div class="page-header">
+        <h1>Promotions</h1>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--espresso);margin-bottom:1.5rem">Create Promotion</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Promo Name</label><input type="text" id="promo-name" placeholder="Summer Sale"></div>
+          <div class="form-group"><label>Discount (%)</label><input type="number" id="promo-discount" placeholder="10" min="1" max="100"></div>
+        </div>
+        <div class="form-group"><label>Description</label><input type="text" id="promo-desc" placeholder="Valid for all drinks..."></div>
+        <button class="btn btn-primary" onclick="addPromo()"><i class="fas fa-tag"></i> Create Promotion</button>
+      </div>
+
+      <div class="promo-grid" id="promo-grid">
+        <div class="loader"><div class="spin"></div> Loading promotions…</div>
+      </div>
+    </div>
+
+    <!-- USERS / RBAC -->
+    <div id="section-users" class="section">
+      <div class="page-header">
+        <h1>User Role Management (RBAC)</h1>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Email / User</th><th>Role</th><th>Access Level</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>admin@bigbean.com</strong></td>
+              <td><span class="badge badge-completed">Admin</span></td>
+              <td>Full Access</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>staff@bigbean.com</strong></td>
+              <td><span class="badge badge-preparing">Staff</span></td>
+              <td>Orders & Inventory</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>customer@bigbean.com</strong></td>
+              <td><span class="badge badge-pending">Customer</span></td>
+              <td>Menu & Ordering</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:.8rem;color:var(--text-light);padding:1rem 0 0">Role assignments are managed via Firebase Authentication and Firestore user documents.</p>
+      </div>
+    </div>
+
+    <!-- SYSTEM CONFIG -->
+    <div id="section-config" class="section">
+      <div class="page-header">
+        <h1>System Configuration</h1>
+      </div>
+      <div class="card">
+        <div class="form-group"><label>Categories (id:name, one per line)</label><textarea id="config-categories" rows="5"></textarea></div>
+        <div class="form-group"><label>Statuses (comma separated)</label><input type="text" id="config-statuses"></div>
+        <div class="form-group"><label>Sizes (id:label:priceAdd, one per line)</label><textarea id="config-sizes" rows="4"></textarea></div>
+        <div class="form-group"><label>Add-ons (id:name:price, one per line)</label><textarea id="config-addons" rows="4"></textarea></div>
+        <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Save Configuration</button>
+      </div>
+    </div>
+
+    <!-- AUDIT TRAIL -->
+    <div id="section-audit" class="section">
+      <div class="page-header">
+        <h1>Audit Trail</h1>
+      </div>
+      <div class="audit-list" id="audit-list">
+        <div class="loader"><div class="spin"></div> Loading…</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import {
+  auth, db, signOut, collection, query, orderBy, where, getDocs,
+  addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp,
+  requireRole, addAuditLog, DEFAULT_CONFIG
+} from './firebase.js';
+import { toast, formatPrice, formatDate, formatStatus } from './firebase.js';
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-PH', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+let orders = [];
+let menuItems = [];
+let promos = [];
+let config = { ...DEFAULT_CONFIG };
+let orderUnsub = null;
+let menuUnsub = null;
+let promoUnsub = null;
+let auditUnsub = null;
+
+(async function initAdmin() {
+  const session = await requireRole('admin');
+  if (!session) return;
+  const name = session.profile.name || session.user.email;
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  listenOrders();
+  listenConfig();
+})();
+
+window.showSection = function(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`section-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (name === 'menu') listenMenu();
+  if (name === 'orders') renderOrderHistory();
+  if (name === 'promotions') listenPromos();
+  if (name === 'audit') listenAudit();
+  if (name === 'config') renderConfig();
+};
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  try { await signOut(auth); } catch(e) {}
+  window.location.href = 'login.html';
+});
+
+function listenOrders() {
+  if (orderUnsub) orderUnsub();
+  orderUnsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt','desc')), snap => {
+    orders = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    loadOverview();
+    if (document.getElementById('section-orders').classList.contains('active')) renderOrderHistory();
+  });
+}
+
+function loadOverview() {
+  const today = new Date().toDateString();
+  const todayOrders = orders.filter(o => {
+    const d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
+    return d.toDateString() === today;
+  });
+  const revenue = todayOrders.reduce((s, o) => s + (o.total || 0), 0);
+  const completed = todayOrders.filter(o => o.status === 'completed').length;
+  const avg = todayOrders.length ? revenue / todayOrders.length : 0;
+  document.getElementById('kpi-revenue').textContent = formatPrice(revenue);
+  document.getElementById('kpi-revenue-sub').textContent = `${todayOrders.length} orders today`;
+  document.getElementById('kpi-orders').textContent = todayOrders.length;
+  document.getElementById('kpi-completed').textContent = completed;
+  document.getElementById('kpi-avg').textContent = formatPrice(avg);
+
+  const hours = Array(24).fill(0);
+  todayOrders.forEach(o => {
+    const d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
+    hours[d.getHours()] += o.total || 0;
+  });
+  const max = Math.max(...hours, 1);
+  const workHours = hours.slice(7, 22);
+  const hLabels = Array.from({length:15}, (_,i) => i+7);
+  document.getElementById('hourly-chart').innerHTML = workHours.map((v, i) => `
+    <div class="bar-col"><div class="bar" style="height:${Math.round((v/max)*120)+4}px;background:${v>0?'var(--honey)':'var(--border)'}"></div><div class="bar-label">${hLabels[i]}h</div></div>
+  `).join('');
+
+  const itemMap = {};
+  orders.forEach(o => (o.items||[]).forEach(it => { itemMap[it.name] = (itemMap[it.name] || 0) + (it.qty || 1); }));
+  const topItems = Object.entries(itemMap).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const maxQty = Math.max(...topItems.map(i=>i[1]), 1);
+  document.getElementById('top-items-list').innerHTML = topItems.length ? topItems.map(([name,qty]) => `
+    <div style="margin-bottom:.75rem"><div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:3px"><span style="font-weight:500">${name}</span><span style="color:var(--copper)">${qty} sold</span></div><div style="background:var(--border);border-radius:4px;height:6px"><div style="background:var(--honey);height:100%;border-radius:4px;width:${Math.round(qty/maxQty*100)}%"></div></div></div>
+  `).join('') : '<p style="color:var(--text-light);font-size:.85rem">No order data yet</p>';
+
+  const recent = orders.slice(0, 8);
+  document.getElementById('recent-orders-table').innerHTML = recent.length ? `
+    <table class="data-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead><tbody>
+    ${recent.map(o => `<tr><td><strong>${o.orderId || 'N/A'}</strong></td><td>${o.customer?.name || '-'}</td><td>${(o.items||[]).length} item(s)</td><td>${formatPrice(o.total||0)}</td><td>${formatStatus(o.status)}</td><td>${o.createdAt?.toDate ? formatDate(o.createdAt) : '-'}</td></tr>`).join('')}
+    </tbody></table>` : '<p style="padding:1rem;color:var(--text-light);font-size:.85rem">No orders yet</p>';
+}
+
+function listenMenu() {
+  if (menuUnsub) return;
+  menuUnsub = onSnapshot(query(collection(db, 'menu'), orderBy('name')), snap => {
+    menuItems = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    renderAdminMenu();
+  });
+}
+
+function renderAdminMenu() {
+  const el = document.getElementById('admin-menu-list');
+  document.getElementById('menu-count').textContent = `${menuItems.length} items`;
+  el.innerHTML = menuItems.length ? `
+    <table class="data-table"><thead><tr><th>Name</th><th>Price</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${menuItems.map(item => `<tr><td><strong>${item.name}</strong><div style="font-size:.75rem;color:var(--text-light)">${item.desc || ''}</div></td><td>${formatPrice(item.price)}</td><td style="text-transform:capitalize">${item.category}</td><td>${item.available !== false ? '<span class="badge badge-ready">Available</span>' : '<span class="badge badge-pending">Unavailable</span>'}</td><td><button class="btn btn-sm btn-outline" onclick="editMenuItem('${item._docId}')"><i class="fas fa-pen"></i> Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item._docId}')"><i class="fas fa-trash"></i> Remove</button></td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty-state"><p>No Firestore menu items yet. Add one using the form.</p></div>';
+}
+
+window.addMenuItem = async function() {
+  const name = document.getElementById('new-item-name').value.trim();
+  const price = parseFloat(document.getElementById('new-item-price').value);
+  const category = document.getElementById('new-item-cat').value;
+  const desc = document.getElementById('new-item-desc').value.trim();
+  const img = document.getElementById('new-item-img').value.trim();
+  if (!name || !price) { toast('Name and price are required', 'error'); return; }
+  await addDoc(collection(db, 'menu'), { name, price, category, desc, img: img || null, available: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await addAuditLog('menu_item_created', { name, price, category });
+  toast(`${name} added to menu!`, 'success');
+  ['new-item-name','new-item-price','new-item-desc','new-item-img'].forEach(id => document.getElementById(id).value = '');
+};
+
+window.editMenuItem = async function(docId) {
+  const item = menuItems.find(i => i._docId === docId);
+  if (!item) return;
+  const name = prompt('Item name', item.name);
+  if (!name) return;
+  const price = parseFloat(prompt('Price', item.price));
+  if (!price) return;
+  const desc = prompt('Description', item.desc || '') || '';
+  const img = prompt('Image URL', item.img || '') || null;
+  await updateDoc(doc(db, 'menu', docId), { name, price, desc, img, updatedAt: serverTimestamp() });
+  await addAuditLog('menu_item_updated', { menuItemId: docId, name, price });
+  toast('Menu item updated', 'success');
+};
+
+window.deleteMenuItem = async function(docId) {
+  if (!confirm('Remove this menu item?')) return;
+  await deleteDoc(doc(db, 'menu', docId));
+  await addAuditLog('menu_item_deleted', { menuItemId: docId });
+  toast('Item removed', 'info');
+};
+
+function renderOrderHistory() {
+  const el = document.getElementById('order-history-table');
+  el.innerHTML = orders.length ? `
+    <table class="data-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody>
+    ${orders.map(o => `<tr><td><strong>${o.orderId || 'N/A'}</strong></td><td>${o.customer?.name || '-'}</td><td>${o.customer?.phone || '-'}</td><td>${(o.items||[]).map(i=>`${i.name} x${i.qty||1}`).join(', ')}</td><td>${formatPrice(o.total||0)}</td><td>${formatStatus(o.status)}</td><td style="font-size:.78rem">${o.createdAt?.toDate ? formatDate(o.createdAt) : '-'}</td></tr>`).join('')}
+    </tbody></table>` : '<p style="padding:1.5rem;color:var(--text-light)">No orders recorded yet</p>';
+}
+
+window.exportOrders = async function() {
+  const rows = [['Order ID','Customer','Phone','Subtotal','Discount','Total','Status','Created']];
+  orders.forEach(o => rows.push([o.orderId||'', o.customer?.name||'', o.customer?.phone||'', o.subtotal||0, o.discount||0, o.total||0, o.status||'', o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : '']));
+  const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'bigbean-orders.csv';
+  a.click();
+};
+
+function listenPromos() {
+  if (promoUnsub) return;
+  promoUnsub = onSnapshot(query(collection(db, 'promotions'), orderBy('createdAt','desc')), snap => {
+    promos = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    renderPromos();
+  });
+}
+
+function renderPromos() {
+  const grid = document.getElementById('promo-grid');
+  grid.innerHTML = promos.length ? promos.map(p => `
+    <div class="promo-card"><div class="promo-name">${p.name}</div><div class="promo-discount">${p.discount}% OFF</div><div class="promo-desc">${p.desc || ''}</div><div style="font-size:.75rem;color:var(--text-light);margin-top:.4rem">${p.active === false ? 'Inactive' : 'Active'}</div><div style="margin-top:1rem"><button class="btn btn-sm btn-danger" onclick="deletePromo('${p._docId}')"><i class="fas fa-trash"></i> Remove</button></div></div>
+  `).join('') : '<div class="empty-state"><p>No promotions created yet</p></div>';
+}
+
+window.addPromo = async function() {
+  const name = document.getElementById('promo-name').value.trim();
+  const discount = Number(document.getElementById('promo-discount').value);
+  const desc = document.getElementById('promo-desc').value.trim();
+  if (!name || !discount || discount < 1 || discount > 100) { toast('Enter a promo name and 1-100 discount', 'error'); return; }
+  await addDoc(collection(db, 'promotions'), { name, discount, desc, active: true, createdAt: serverTimestamp() });
+  await addAuditLog('promotion_created', { name, discount });
+  toast('Promotion created', 'success');
+  ['promo-name','promo-discount','promo-desc'].forEach(id => document.getElementById(id).value = '');
+};
+
+window.deletePromo = async function(docId) {
+  await updateDoc(doc(db, 'promotions', docId), { active: false, updatedAt: serverTimestamp() });
+  await addAuditLog('promotion_disabled', { promotionId: docId });
+  toast('Promotion disabled', 'info');
+};
+
+function listenConfig() {
+  onSnapshot(doc(db, 'config', 'app'), snap => {
+    config = snap.exists() ? { ...DEFAULT_CONFIG, ...snap.data() } : { ...DEFAULT_CONFIG };
+    renderConfig();
+  });
+}
+
+function renderConfig() {
+  document.getElementById('config-categories').value = (config.categories || DEFAULT_CONFIG.categories).map(c => `${c.id}:${c.name}`).join('\n');
+  document.getElementById('config-statuses').value = (config.statuses || DEFAULT_CONFIG.statuses).join(',');
+  document.getElementById('config-sizes').value = (config.pricing?.sizes || DEFAULT_CONFIG.pricing.sizes).map(s => `${s.id}:${s.label}:${s.priceAdd || 0}`).join('\n');
+  document.getElementById('config-addons').value = (config.pricing?.addOns || DEFAULT_CONFIG.pricing.addOns).map(a => `${a.id}:${a.name}:${a.price || 0}`).join('\n');
+}
+
+window.saveConfig = async function() {
+  const categories = document.getElementById('config-categories').value.split('\n').filter(Boolean).map(line => { const [id, name] = line.split(':'); return { id: id.trim(), name: (name || id).trim() }; });
+  const statuses = document.getElementById('config-statuses').value.split(',').map(s => s.trim()).filter(Boolean);
+  const sizes = document.getElementById('config-sizes').value.split('\n').filter(Boolean).map(line => { const [id, label, priceAdd] = line.split(':'); return { id: id.trim(), label: (label || id).trim(), priceAdd: Number(priceAdd || 0) }; });
+  const addOns = document.getElementById('config-addons').value.split('\n').filter(Boolean).map(line => { const [id, name, price] = line.split(':'); return { id: id.trim(), name: (name || id).trim(), price: Number(price || 0) }; });
+  await setDoc(doc(db, 'config', 'app'), { categories, statuses, pricing: { sizes, addOns }, updatedAt: serverTimestamp() }, { merge: true });
+  await addAuditLog('system_config_updated', { categories: categories.length, statuses });
+  toast('Configuration saved', 'success');
+};
+
+function listenAudit() {
+  const el = document.getElementById('audit-list');
+  if (auditUnsub) return;
+  auditUnsub = onSnapshot(query(collection(db, 'audit_logs'), orderBy('createdAt','desc')), snap => {
+    const logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    el.innerHTML = logs.length ? logs.map(log => `
+      <div class="audit-row"><div class="audit-time">${log.createdAt?.toDate ? formatDate(log.createdAt) : '-'}</div><div class="audit-action">${log.action}</div><div class="audit-user">${log.userEmail || 'system'}</div></div>
+    `).join('') : '<div class="empty-state"><p>No audit entries yet</p></div>';
+  });
+}
+</script>
+</body>
+</html>
+
