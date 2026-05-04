@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — BigBean</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .contact-hero {
+      background: linear-gradient(135deg, var(--espresso), var(--mahogany));
+      padding: 5rem 8% 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-hero::before {
+      content: '✉';
+      position: absolute;
+      font-size: 18rem;
+      opacity: 0.04;
+      left: -4%;
+      top: -20%;
+    }
+
+    .contact-hero .eyebrow { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--honey); font-weight: 600; display: block; margin-bottom: 0.8rem; }
+    .contact-hero h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); color: var(--white); margin-bottom: 0.8rem; }
+    .contact-hero h1 em { color: var(--honey); font-style: italic; }
+    .contact-hero p { color: rgba(245,230,208,0.7); font-size: 0.95rem; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+    /* ---- MAIN LAYOUT ---- */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 3rem;
+      padding: 5rem 8%;
+      align-items: start;
+    }
+
+    /* ---- INFO SIDE ---- */
+    .contact-info h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-info > p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .info-icon-wrap {
+      width: 48px; height: 48px;
+      background: var(--cream);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--copper);
+      flex-shrink: 0;
+    }
+
+    .info-item-text h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--espresso);
+      margin-bottom: 0.2rem;
+    }
+
+    .info-item-text p {
+      font-size: 0.87rem;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+
+    .info-item-text a { color: var(--copper); }
+    .info-item-text a:hover { color: var(--caramel); }
+
+    /* ---- HOURS TABLE ---- */
+    .hours-table { width: 100%; font-size: 0.85rem; margin-top: 0.5rem; }
+    .hours-table tr td { padding: 0.2rem 0; color: var(--text-mid); }
+    .hours-table tr td:last-child { text-align: right; color: var(--espresso); font-weight: 500; }
+
+    /* ---- MAP PLACEHOLDER ---- */
+    .map-box {
+      background: var(--cream);
+      border-radius: var(--radius);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2rem;
+      border: 1px solid var(--border);
+      flex-direction: column;
+      gap: 0.5rem;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+
+    .map-box i { font-size: 2rem; color: var(--copper); }
+
+    /* ---- FORM SIDE ---- */
+    .contact-form-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .contact-form-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--espresso);
+      margin-bottom: 0.3rem;
+    }
+
+    .contact-form-card p { color: var(--text-light); font-size: 0.85rem; margin-bottom: 2rem; }
+
+    .topic-chips {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-chip {
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: none;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--text-mid);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .topic-chip.active {
+      background: var(--espresso);
+      color: var(--honey);
+      border-color: var(--espresso);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--espresso);
+      color: var(--honey);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      font-family: inherit;
+      margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover { background: var(--roast); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+    .success-card {
+      text-align: center;
+      padding: 2rem;
+      display: none;
+    }
+
+    .success-card .tick { font-size: 3.5rem; margin-bottom: 1rem; }
+    .success-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--espresso); margin-bottom: 0.5rem; }
+    .success-card p { color: var(--text-light); font-size: 0.87rem; line-height: 1.6; }
+
+    /* ---- FAQ ---- */
+    .faq-section {
+      background: var(--cream);
+      padding: 5rem 8%;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .faq-item {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .faq-item h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .faq-item p { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; }
+
+    @media (max-width: 768px) {
+      .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a href="index.html" class="site-logo">Big<span>Bean</span></a>
+  <nav class="site-nav">
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="window.location.href='menu.html'">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-badge">0</span>
+    </button>
+    <button class="login-link-btn" id="auth-btn" onclick="window.location.href='login.html'">Login</button>
+  </div>
+</header>
+
+<div class="page-content">
+  <!-- HERO -->
+  <section class="contact-hero">
+    <span class="eyebrow">Get In Touch</span>
+    <h1>We'd Love to <em>Hear</em> from You</h1>
+    <p>Questions about our menu? Feedback about your order? Just want to say hi? We're always happy to chat.</p>
+  </section>
+
+  <!-- CONTACT MAIN -->
+  <section class="contact-layout">
+
+    <!-- INFO -->
+    <div class="contact-info">
+      <h2>Visit or Reach Us</h2>
+      <p>We're always here — whether in person, by phone, or through our online channels.</p>
+
+      <div class="info-item">
+        <div class="info-icon-wrap"><i class="fas fa-map-marker-alt"></i></div>
+        <div class="info-item-text">
+          <h4>Our Location</h4>
+          <p>123 Magsaysay Drive<br>Olongapo City, Zambales 2200<br>Philippines</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon-wrap"><i class="fas fa-clock"></i></div>
+        <div class="info-item-text">
+          <h4>Operating Hours</h4>
+          <table class="hours-table">
+            <tr><td>Monday – Friday</td><td>7:00 AM – 9:00 PM</td></tr>
+            <tr><td>Saturday</td><td>8:00 AM – 10:00 PM</td></tr>
+            <tr><td>Sunday</td><td>8:00 AM – 10:00 PM</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon-wrap"><i class="fas fa-phone"></i></div>
+        <div class="info-item-text">
+          <h4>Phone</h4>
+          <p><a href="tel:+639123456789">+63 912 345 6789</a></p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon-wrap"><i class="fas fa-envelope"></i></div>
+        <div class="info-item-text">
+          <h4>Email</h4>
+          <p><a href="mailto:bigbean@gmail.com">bigbean@gmail.com</a></p>
+        </div>
+      </div>
+
+      <div class="map-box">
+        <i class="fas fa-map"></i>
+        <span>123 Magsaysay Drive, Olongapo City</span>
+        <a href="https://maps.google.com/?q=Olongapo+City+Magsaysay+Drive" target="_blank" class="btn btn-sm btn-outline" style="margin-top:.5rem">Open in Google Maps</a>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="contact-form-card">
+      <div id="form-area">
+        <h2>Send Us a Message</h2>
+        <p>Fill out the form and we'll get back to you as soon as we can.</p>
+
+        <div style="margin-bottom:1.2rem">
+          <div style="font-size:.78rem;font-weight:500;color:var(--text-mid);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.04em">Topic</div>
+          <div class="topic-chips" id="topic-chips">
+            <button class="topic-chip active" data-topic="General Inquiry" onclick="selectTopic(this)">General</button>
+            <button class="topic-chip" data-topic="Order Issue" onclick="selectTopic(this)">Order Issue</button>
+            <button class="topic-chip" data-topic="Menu Question" onclick="selectTopic(this)">Menu</button>
+            <button class="topic-chip" data-topic="Feedback" onclick="selectTopic(this)">Feedback</button>
+            <button class="topic-chip" data-topic="Business Inquiry" onclick="selectTopic(this)">Business</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input type="text" id="c-fname" placeholder="Juan">
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input type="text" id="c-lname" placeholder="Dela Cruz">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="c-email" placeholder="you@email.com">
+        </div>
+
+        <div class="form-group">
+          <label>Phone (optional)</label>
+          <input type="tel" id="c-phone" placeholder="+63 9XX XXX XXXX">
+        </div>
+
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea id="c-message" rows="5" placeholder="Tell us what's on your mind…" style="resize:vertical;min-height:100px"></textarea>
+        </div>
+
+        <div id="form-error" style="display:none;background:#fee2e2;color:#b91c1c;border-radius:var(--radius);padding:.65rem 1rem;font-size:.82rem;margin-bottom:.8rem"></div>
+
+        <button class="submit-btn" id="submit-btn" onclick="submitContact()">
+          <i class="fas fa-paper-plane"></i> Send Message
+        </button>
+      </div>
+
+      <div class="success-card" id="success-card">
+        <div class="tick">☕</div>
+        <h3>Message Sent!</h3>
+        <p>Thanks for reaching out. We'll get back to you within 24 hours.<br>In the meantime, why not browse our menu?</p>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <a href="menu.html" class="btn btn-primary">Browse Menu</a>
+          <button class="btn btn-outline" onclick="resetForm()">Send Another</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq-section">
+    <div class="section-heading">
+      <span class="eyebrow">Common Questions</span>
+      <h2>FAQ</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h4>Can I order online for pickup?</h4>
+        <p>Yes! Head to our Menu page, build your order, and place it online. We'll have it ready by the time you arrive.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do you offer delivery?</h4>
+        <p>Currently we offer walk-in and pre-order pickup only. Delivery options are being explored for the future!</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I customize my drink?</h4>
+        <p>Absolutely! You can choose your drink size (S/M/L) and sugar level (Regular, Less, Half, No Sugar) when ordering.</p>
+      </div>
+      <div class="faq-item">
+        <h4>How do I track my order?</h4>
+        <p>After placing an order, the latest status appears on our homepage. You can also check your order ID at the counter.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do you accept GCash / cashless payments?</h4>
+        <p>Yes, we accept GCash and major e-wallets in-store. Online orders are currently pay-on-pickup.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I suggest a new drink?</h4>
+        <p>We'd love that! Use the contact form above, select "Feedback," and tell us what you'd like to see on the menu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="site-logo">Big<span>Bean</span></span>
+      <p>Specialty coffee brewed with passion in Olongapo City. Your daily ritual, perfected.</p>
+    </div>
+    <div class="footer-section">
+      <h4>Navigation</h4>
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu & Order</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-section">
+      <h4>Staff Portal</h4>
+      <a href="login.html">Staff Login</a>
+      <p>For staff and management access only.</p>
+    </div>
+  </footer>
+  <div class="footer-bottom">© 2024 BigBean Coffee. All rights reserved.</div>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import { auth, db, onAuthStateChanged, addDoc, collection, serverTimestamp, toast } from './firebase.js';
+import { Cart } from './firebase.js';
+
+Cart.updateBadge();
+
+onAuthStateChanged(auth, user => {
+  const btn = document.getElementById('auth-btn');
+  if (user) {
+    btn.textContent = 'Dashboard';
+    btn.onclick = () => {
+      const role = localStorage.getItem('bb_role');
+      if (role === 'admin') window.location.href = 'admin.html';
+      else if (role === 'staff') window.location.href = 'staff.html';
+      else window.location.href = 'menu.html';
+    };
+  }
+});
+
+let selectedTopic = 'General Inquiry';
+
+window.selectTopic = function(btn) {
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  selectedTopic = btn.dataset.topic;
+};
+
+window.submitContact = async function() {
+  const fname = document.getElementById('c-fname').value.trim();
+  const lname = document.getElementById('c-lname').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  const message = document.getElementById('c-message').value.trim();
+  const errEl = document.getElementById('form-error');
+
+  errEl.style.display = 'none';
+  if (!fname || !lname || !email || !message) {
+    errEl.textContent = 'Please fill in all required fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailReg.test(email)) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> Sending…';
+
+  const payload = {
+    name: fname + ' ' + lname,
+    email, phone, topic: selectedTopic, message,
+    createdAt: serverTimestamp()
+  };
+
+  try {
+    await addDoc(collection(db, 'contact_messages'), payload);
+  } catch(e) {
+    // Store locally as fallback
+    const msgs = JSON.parse(localStorage.getItem('bb_contact_msgs') || '[]');
+    msgs.push({ ...payload, createdAt: new Date().toISOString() });
+    localStorage.setItem('bb_contact_msgs', JSON.stringify(msgs));
+  }
+
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('success-card').style.display = 'block';
+};
+
+window.resetForm = function() {
+  document.getElementById('form-area').style.display = 'block';
+  document.getElementById('success-card').style.display = 'none';
+  document.getElementById('c-fname').value = '';
+  document.getElementById('c-lname').value = '';
+  document.getElementById('c-email').value = '';
+  document.getElementById('c-phone').value = '';
+  document.getElementById('c-message').value = '';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+};
+</script>
+</body>
+</html>

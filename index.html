@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigBean — Specialty Coffee</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    /* ---- HERO ---- */
+    .hero {
+      height: 100vh;
+      background: url('coffee-background.jpg') center/cover no-repeat;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 8%;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,10,0,0.85) 0%, rgba(26,10,0,0.3) 60%, rgba(26,10,0,0.1) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 8%;
+      max-width: 700px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--honey);
+      font-weight: 600;
+      margin-bottom: 1rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(232,168,73,0.4);
+      border-radius: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 em {
+      color: var(--honey);
+      font-style: italic;
+    }
+
+    .hero-desc {
+      color: rgba(245, 230, 208, 0.8);
+      font-size: 1.05rem;
+      max-width: 450px;
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* ---- MARQUEE ---- */
+    .marquee-bar {
+      background: var(--honey);
+      padding: 0.75rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 20s linear infinite;
+    }
+
+    .marquee-track span {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--espresso);
+      margin: 0 2rem;
+    }
+
+    .marquee-track span::after {
+      content: '◆';
+      margin-left: 2rem;
+      opacity: 0.4;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ---- ABOUT STRIP ---- */
+    .about-strip {
+      padding: 6rem 8%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .about-img-wrap {
+      position: relative;
+    }
+
+    .about-img-wrap img {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      object-fit: cover;
+      height: 420px;
+    }
+
+    .about-img-tag {
+      position: absolute;
+      bottom: 1.5rem;
+      left: -1.5rem;
+      background: var(--honey);
+      color: var(--espresso);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+
+    .about-text .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+
+    .about-text h2 {
+      font-size: 2.8rem;
+      color: var(--espresso);
+      margin-bottom: 1.2rem;
+    }
+
+    .about-text p {
+      color: var(--text-mid);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 1rem;
+      background: var(--cream);
+      border-radius: var(--radius);
+    }
+
+    .stat .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--copper);
+    }
+
+    .stat .label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ---- MENU PREVIEW ---- */
+    .menu-preview {
+      padding: 5rem 8%;
+      background: var(--cream);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .preview-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-img {
+      height: 180px;
+      overflow: hidden;
+    }
+
+    .preview-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .preview-card:hover .preview-img img { transform: scale(1.06); }
+
+    .preview-info { padding: 1.2rem; }
+    .preview-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--espresso);
+      margin-bottom: 0.25rem;
+    }
+
+    .preview-info .price {
+      color: var(--copper);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .preview-info .desc {
+      color: var(--text-light);
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      line-height: 1.5;
+    }
+
+    /* ---- INFO STRIP ---- */
+    .info-strip {
+      padding: 5rem 8%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .info-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-radius: var(--radius-lg);
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .info-icon {
+      width: 60px; height: 60px;
+      background: var(--cream);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 1.4rem;
+      color: var(--copper);
+    }
+
+    .info-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .info-card p {
+      color: var(--text-light);
+      font-size: 0.87rem;
+      line-height: 1.6;
+    }
+
+    /* ---- ORDER STATUS BOX ---- */
+    #order-status-bar {
+      display: none;
+      background: linear-gradient(135deg, var(--roast), var(--mahogany));
+      color: var(--cream);
+      padding: 0.75rem 8%;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    #order-status-bar strong { color: var(--honey); }
+
+    @media (max-width: 768px) {
+      .about-strip { grid-template-columns: 1fr; gap: 2rem; }
+      .info-strip { grid-template-columns: 1fr; }
+      .about-img-tag { left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a href="index.html" class="site-logo">Big<span>Bean</span></a>
+  <nav class="site-nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="window.location.href='menu.html'">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-badge">0</span>
+    </button>
+    <button class="login-link-btn" id="auth-btn" onclick="window.location.href='login.html'">Login</button>
+  </div>
+</header>
+
+<!-- ORDER STATUS BAR -->
+<div id="order-status-bar">
+  Your latest order status: <strong id="latest-status">—</strong>
+  <a href="menu.html" style="color:var(--honey);margin-left:1rem;font-weight:600;">View Menu →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-eyebrow">☕ Olongapo's Finest Brew</span>
+    <h1>Where Every<br>Sip Tells a <em>Story</em></h1>
+    <p class="hero-desc">Handcrafted coffees made with passion. Browse our menu, customize your order, and pick up fresh.</p>
+    <div class="hero-actions">
+      <a href="menu.html" class="btn btn-primary">Order Now <i class="fas fa-arrow-right"></i></a>
+      <a href="about.html" class="btn btn-outline" style="color:var(--cream);border-color:rgba(245,230,208,0.4)">Our Story</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span>Cold Brew</span>
+    <span>Espresso</span>
+    <span>Iced Matcha</span>
+    <span>Hot Latte</span>
+    <span>Frappuccino</span>
+    <span>Cappuccino</span>
+    <span>Affogato</span>
+    <span>Cold Brew</span>
+    <span>Espresso</span>
+    <span>Iced Matcha</span>
+    <span>Hot Latte</span>
+    <span>Frappuccino</span>
+    <span>Cappuccino</span>
+    <span>Affogato</span>
+  </div>
+</div>
+
+<!-- ABOUT STRIP -->
+<section class="about-strip">
+  <div class="about-img-wrap">
+    <img src="about-image.png" alt="About BigBean" onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80'">
+    <div class="about-img-tag">Since 2020 ☕</div>
+  </div>
+  <div class="about-text">
+    <span class="eyebrow">Our Story</span>
+    <h2>Brewed with Purpose, Served with Soul</h2>
+    <p>BigBean started as a small dream in Olongapo — to serve exceptional coffee to a community that deserved better than average. We source our beans carefully, roast them with care, and brew them to perfection.</p>
+    <p>Every cup is a craft, every order a promise, every visit an experience worth returning for.</p>
+    <div class="about-stats">
+      <div class="stat"><div class="num">12+</div><div class="label">Drinks</div></div>
+      <div class="stat"><div class="num">500+</div><div class="label">Happy Customers</div></div>
+      <div class="stat"><div class="num">4★</div><div class="label">Avg. Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU PREVIEW -->
+<section class="menu-preview">
+  <div class="section-heading">
+    <span class="eyebrow">What We Brew</span>
+    <h2>Our Signature Drinks</h2>
+  </div>
+  <div class="preview-grid">
+    <div class="preview-card" onclick="window.location.href='menu.html'">
+      <div class="preview-img"><img src="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=400&q=80" alt="Iced Coffee"></div>
+      <div class="preview-info"><h3>Iced Coffee</h3><div class="price">Php 95.00</div><div class="desc">Classic chilled brew over ice</div></div>
+    </div>
+    <div class="preview-card" onclick="window.location.href='menu.html'">
+      <div class="preview-img"><img src="https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=400&q=80" alt="Frappuccino"></div>
+      <div class="preview-info"><h3>Frappuccino</h3><div class="price">Php 135.00</div><div class="desc">Blended coffee with whipped cream</div></div>
+    </div>
+    <div class="preview-card" onclick="window.location.href='menu.html'">
+      <div class="preview-img"><img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&q=80" alt="Iced Mocha"></div>
+      <div class="preview-info"><h3>Iced Mocha</h3><div class="price">Php 125.00</div><div class="desc">Rich espresso & chocolate blend</div></div>
+    </div>
+    <div class="preview-card" onclick="window.location.href='menu.html'">
+      <div class="preview-img"><img src="https://images.unsplash.com/photo-1534687941688-651ccaafbff8?w=400&q=80" alt="Cappuccino"></div>
+      <div class="preview-info"><h3>Cappuccino</h3><div class="price">Php 115.00</div><div class="desc">Espresso, steamed milk & foam</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:3rem">
+    <a href="menu.html" class="btn btn-primary">View Full Menu <i class="fas fa-arrow-right"></i></a>
+  </div>
+</section>
+
+<!-- INFO CARDS -->
+<section class="info-strip">
+  <div class="info-card">
+    <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+    <h3>Find Us</h3>
+    <p>123 Magsaysay Dr., Olongapo City, Zambales 2200</p>
+  </div>
+  <div class="info-card">
+    <div class="info-icon"><i class="fas fa-clock"></i></div>
+    <h3>Hours</h3>
+    <p>Mon–Fri: 7AM – 9PM<br>Sat–Sun: 8AM – 10PM</p>
+  </div>
+  <div class="info-card">
+    <div class="info-icon"><i class="fas fa-phone"></i></div>
+    <h3>Contact</h3>
+    <p>+63 912 345 6789<br>bigbean@gmail.com</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">
+    <span class="site-logo">Big<span>Bean</span></span>
+    <p>Specialty coffee brewed with passion in Olongapo City. Your daily ritual, perfected.</p>
+  </div>
+  <div class="footer-section">
+    <h4>Navigation</h4>
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu & Order</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="footer-section">
+    <h4>Staff Portal</h4>
+    <a href="login.html">Staff Login</a>
+    <p>For staff and management access only.</p>
+  </div>
+</footer>
+<div class="footer-bottom">© 2024 BigBean Coffee. All rights reserved.</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import { auth, db, onAuthStateChanged, collection, query, orderBy, getDocs } from './firebase.js';
+import { Cart } from './firebase.js';
+
+// Update cart badge
+Cart.updateBadge();
+
+// Auth state
+onAuthStateChanged(auth, user => {
+  const btn = document.getElementById('auth-btn');
+  if (user) {
+    btn.textContent = 'Dashboard';
+    btn.onclick = () => {
+      // Redirect based on stored role
+      const role = localStorage.getItem('bb_role');
+      if (role === 'admin') window.location.href = 'admin.html';
+      else if (role === 'staff') window.location.href = 'staff.html';
+      else window.location.href = 'menu.html';
+    };
+  }
+});
+
+// Show latest order status from localStorage (for customers)
+const orders = JSON.parse(localStorage.getItem('bb_my_orders') || '[]');
+if (orders.length > 0) {
+  const latest = orders[orders.length - 1];
+  const bar = document.getElementById('order-status-bar');
+  const statusEl = document.getElementById('latest-status');
+  bar.style.display = 'block';
+  statusEl.textContent = latest.status || 'Pending';
+}
+</script>
+</body>
+</html>

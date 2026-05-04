@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — BigBean</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    /* ---- HERO ---- */
+    .about-hero {
+      height: 420px;
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--mahogany) 60%, var(--copper) 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 8%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-hero::before {
+      content: '☕';
+      position: absolute;
+      font-size: 20rem;
+      opacity: 0.04;
+      right: 5%;
+      top: -30%;
+      line-height: 1;
+    }
+
+    .about-hero-content { position: relative; z-index: 1; max-width: 600px; }
+    .about-hero .eyebrow { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--honey); font-weight: 600; display: block; margin-bottom: 0.8rem; }
+    .about-hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); color: var(--white); margin-bottom: 1rem; }
+    .about-hero h1 em { color: var(--honey); font-style: italic; }
+    .about-hero p { color: rgba(245,230,208,0.75); font-size: 1rem; line-height: 1.7; max-width: 480px; }
+
+    /* ---- MISSION ---- */
+    .mission-section {
+      padding: 6rem 8%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .mission-img { border-radius: var(--radius-lg); height: 400px; object-fit: cover; width: 100%; box-shadow: var(--shadow-lg); }
+
+    .mission-text .eyebrow { font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--caramel); font-weight: 600; display: block; margin-bottom: 0.8rem; }
+    .mission-text h2 { font-size: 2.6rem; color: var(--espresso); margin-bottom: 1.2rem; }
+    .mission-text p { color: var(--text-mid); line-height: 1.8; margin-bottom: 1rem; font-size: 0.95rem; }
+
+    /* ---- VALUES ---- */
+    .values-section {
+      background: var(--cream);
+      padding: 6rem 8%;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .value-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .value-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .value-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .value-card p { color: var(--text-light); font-size: 0.87rem; line-height: 1.6; }
+
+    /* ---- TEAM ---- */
+    .team-section { padding: 6rem 8%; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .team-card {
+      text-align: center;
+    }
+
+    .team-avatar {
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, var(--honey), var(--copper));
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--espresso);
+      font-weight: 700;
+      font-family: 'Cormorant Garamond', serif;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--espresso); margin-bottom: 0.2rem; }
+    .team-role { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ---- TIMELINE ---- */
+    .timeline-section { background: var(--espresso); padding: 6rem 8%; }
+    .timeline-section .section-heading .eyebrow { color: var(--caramel); }
+    .timeline-section .section-heading h2 { color: var(--cream); }
+
+    .timeline {
+      margin-top: 3rem;
+      position: relative;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: rgba(232,168,73,0.3);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: calc(50% + 2rem);
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .timeline-item:nth-child(even) {
+      justify-content: flex-start;
+      padding-right: 0;
+      padding-left: calc(50% + 2rem);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 50%;
+      top: 1rem;
+      width: 14px; height: 14px;
+      background: var(--honey);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 4px rgba(232,168,73,0.2);
+    }
+
+    .timeline-content {
+      background: rgba(255,255,255,0.05);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      border: 1px solid rgba(232,168,73,0.15);
+    }
+
+    .timeline-year { font-size: 0.75rem; color: var(--honey); font-weight: 600; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+    .timeline-event { font-size: 0.9rem; color: var(--cream); line-height: 1.5; }
+
+    @media (max-width: 768px) {
+      .mission-section { grid-template-columns: 1fr; gap: 2rem; }
+      .values-grid { grid-template-columns: 1fr; }
+      .timeline::before { left: 20px; }
+      .timeline-item, .timeline-item:nth-child(even) { padding-left: 3.5rem; padding-right: 0; justify-content: flex-start; }
+      .timeline-dot { left: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a href="index.html" class="site-logo">Big<span>Bean</span></a>
+  <nav class="site-nav">
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="about.html" class="active">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="window.location.href='menu.html'">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-badge">0</span>
+    </button>
+    <button class="login-link-btn" id="auth-btn" onclick="window.location.href='login.html'">Login</button>
+  </div>
+</header>
+
+<div class="page-content">
+  <!-- HERO -->
+  <section class="about-hero">
+    <div class="about-hero-content">
+      <span class="eyebrow">Our Story</span>
+      <h1>Brewed with <em>Purpose</em>,<br>Served with Soul</h1>
+      <p>From a small dream in Olongapo to the community's favorite coffee spot — BigBean is more than a café, it's a story worth sipping.</p>
+    </div>
+  </section>
+
+  <!-- MISSION -->
+  <section class="mission-section">
+    <img class="mission-img"
+         src="about-image.png"
+         alt="BigBean Coffee"
+         onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80'">
+    <div class="mission-text">
+      <span class="eyebrow">Who We Are</span>
+      <h2>A Coffee Shop Born from Passion</h2>
+      <p>BigBean was founded in 2020 with a simple belief: every person in Olongapo deserves an exceptional cup of coffee without the premium price tag of big-city cafés.</p>
+      <p>We source our beans from trusted suppliers, roast them carefully, and brew every order to order — because we believe the best coffee is one made with intention.</p>
+      <p>Whether you're a daily regular grabbing your morning fix, or visiting us for the first time, we want every sip to tell you: you're welcome here.</p>
+      <div style="margin-top:2rem">
+        <a href="menu.html" class="btn btn-primary">Explore Our Menu <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="values-section">
+    <div class="section-heading">
+      <span class="eyebrow">What Drives Us</span>
+      <h2>Our Core Values</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <span class="value-icon">🫘</span>
+        <h3>Quality First</h3>
+        <p>We never compromise on the quality of our ingredients. Every bean, every drop of milk, every topping is chosen with care.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">🤝</span>
+        <h3>Community Rooted</h3>
+        <p>BigBean is built for Olongapo. We celebrate local culture and serve a community we're proud to be a part of.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">✨</span>
+        <h3>Crafted with Care</h3>
+        <p>From the first pour to the final garnish, every drink is crafted with attention to detail and genuine pride in our work.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section">
+    <div class="section-heading">
+      <span class="eyebrow">The People Behind the Brew</span>
+      <h2>Meet Our Team</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">J</div>
+        <div class="team-name">Joshua Salazar</div>
+        <div class="team-role">Founder & Lead Barista</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">M</div>
+        <div class="team-name">Maria Santos</div>
+        <div class="team-role">Head Barista</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">R</div>
+        <div class="team-name">Rico Dela Cruz</div>
+        <div class="team-role">Operations Manager</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">A</div>
+        <div class="team-name">Ana Reyes</div>
+        <div class="team-role">Customer Experience</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="timeline-section">
+    <div class="section-heading">
+      <span class="eyebrow">Our Journey</span>
+      <h2>From Dream to Daily Ritual</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-year">2020</div>
+          <div class="timeline-event">BigBean opens its doors on Magsaysay Drive, Olongapo — starting with just 5 drinks on the menu.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-year">2021</div>
+          <div class="timeline-event">Expanded menu to 11 drinks and introduced our signature Iced Mocha — instantly a bestseller.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-year">2022</div>
+          <div class="timeline-event">Welcomed our 500th loyal customer and launched our pre-ordering system for faster service.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-year">2024</div>
+          <div class="timeline-event">Launched BigBean Online — a full web ordering and management system to serve you better.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="site-logo">Big<span>Bean</span></span>
+      <p>Specialty coffee brewed with passion in Olongapo City. Your daily ritual, perfected.</p>
+    </div>
+    <div class="footer-section">
+      <h4>Navigation</h4>
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu & Order</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-section">
+      <h4>Staff Portal</h4>
+      <a href="login.html">Staff Login</a>
+      <p>For staff and management access only.</p>
+    </div>
+  </footer>
+  <div class="footer-bottom">© 2024 BigBean Coffee. All rights reserved.</div>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import { auth, onAuthStateChanged } from './firebase.js';
+import { Cart } from './firebase.js';
+
+Cart.updateBadge();
+
+onAuthStateChanged(auth, user => {
+  const btn = document.getElementById('auth-btn');
+  if (user) {
+    btn.textContent = 'Dashboard';
+    btn.onclick = () => {
+      const role = localStorage.getItem('bb_role');
+      if (role === 'admin') window.location.href = 'admin.html';
+      else if (role === 'staff') window.location.href = 'staff.html';
+      else window.location.href = 'menu.html';
+    };
+  }
+});
+</script>
+</body>
+</html>

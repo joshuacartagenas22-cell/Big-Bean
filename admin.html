@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — BigBean</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body { background: #f8f4ef; }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .dash-sidebar {
+      background: var(--roast);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 260px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(232,168,73,0.1);
+    }
+
+    .dash-brand {
+      padding: 1.8rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .dash-brand .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--honey);
+      font-weight: 700;
+    }
+
+    .dash-brand .logo span { color: var(--cream); }
+    .dash-brand .role-tag { font-size: 0.7rem; color: rgba(245,230,208,0.4); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.2rem; }
+
+    .dash-nav { padding: 1rem 0; flex: 1; overflow-y: auto; }
+
+    .nav-section-label {
+      padding: 0.5rem 1.5rem 0.2rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245,230,208,0.25);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.7rem 1.5rem;
+      color: rgba(245,230,208,0.6);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--cream); }
+
+    .nav-item.active {
+      background: rgba(232,168,73,0.1);
+      color: var(--honey);
+      border-left-color: var(--honey);
+    }
+
+    .nav-item i { width: 18px; font-size: 0.88rem; }
+
+    .dash-footer { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.8rem; }
+    .user-avatar { width: 36px; height: 36px; background: var(--honey); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: var(--espresso); }
+    .user-name { font-size: 0.83rem; color: var(--cream); font-weight: 500; }
+    .user-role { font-size: 0.7rem; color: var(--text-light); }
+    .logout-btn { width: 100%; padding: 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgba(245,230,208,0.55); border-radius: var(--radius); cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
+    .logout-btn:hover { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    .dash-main { margin-left: 260px; padding: 2rem; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 { font-size: 1.7rem; color: var(--espresso); }
+
+    /* ---- KPI CARDS ---- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.gold::before { background: var(--honey); }
+    .kpi-card.blue::before { background: #3b82f6; }
+    .kpi-card.green::before { background: #22c55e; }
+    .kpi-card.purple::before { background: #8b5cf6; }
+
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-light); margin-bottom: 0.5rem; }
+    .kpi-value { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; color: var(--espresso); line-height: 1; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-light); margin-top: 0.3rem; }
+
+    /* ---- MENU MANAGEMENT ---- */
+    .menu-mgmt-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .add-item-form { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .add-item-form h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--espresso); margin-bottom: 1.5rem; }
+
+    .item-list-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .item-list-card .card-head { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .item-list-card .card-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--espresso); }
+
+    /* ---- SALES ---- */
+    .sales-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .sales-chart-area { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .sales-chart-area h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--espresso); margin-bottom: 1rem; }
+
+    .bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 140px; padding: 0 0.5rem; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar { width: 100%; background: var(--honey); border-radius: 4px 4px 0 0; transition: height 0.6s ease; min-height: 4px; }
+    .bar-label { font-size: 0.65rem; color: var(--text-light); }
+
+    /* ---- PROMOTIONS ---- */
+    .promo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .promo-card { background: var(--white); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .promo-card .promo-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--espresso); }
+    .promo-card .promo-discount { font-size: 1.5rem; font-weight: 700; color: var(--copper); margin: 0.3rem 0; }
+    .promo-card .promo-desc { font-size: 0.82rem; color: var(--text-light); }
+
+    /* ---- AUDIT ---- */
+    .audit-list { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .audit-row { padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 1.5rem; align-items: center; font-size: 0.82rem; }
+    .audit-row:last-child { border-bottom: none; }
+    .audit-time { color: var(--text-light); min-width: 120px; }
+    .audit-action { flex: 1; color: var(--text-mid); }
+    .audit-user { color: var(--copper); font-weight: 500; }
+
+    /* Tabs */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    @media (max-width: 900px) {
+      .dash-sidebar { display: none; }
+      .dash-main { margin-left: 0; padding: 1rem; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .menu-mgmt-grid { grid-template-columns: 1fr; }
+      .sales-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar">
+    <div class="dash-brand">
+      <div class="logo">Big<span>Bean</span></div>
+      <div class="role-tag">🛠 Manager Dashboard</div>
+    </div>
+
+    <nav class="dash-nav">
+      <div class="nav-section-label">Overview</div>
+      <a class="nav-item active" onclick="showSection('overview')"><i class="fas fa-chart-bar"></i> Sales Overview</a>
+
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item" onclick="showSection('menu')"><i class="fas fa-utensils"></i> Menu Management</a>
+      <a class="nav-item" onclick="showSection('orders')"><i class="fas fa-receipt"></i> Order History</a>
+      <a class="nav-item" onclick="showSection('promotions')"><i class="fas fa-tag"></i> Promotions</a>
+
+      <div class="nav-section-label">System</div>
+      <a class="nav-item" onclick="showSection('users')"><i class="fas fa-users-cog"></i> User Roles (RBAC)</a>
+      <a class="nav-item" onclick="showSection('audit')"><i class="fas fa-shield-alt"></i> Audit Trail</a>
+
+      <div class="nav-section-label">Navigation</div>
+      <a class="nav-item" href="staff.html"><i class="fas fa-headset"></i> Staff View</a>
+      <a class="nav-item" href="index.html"><i class="fas fa-home"></i> Website</a>
+    </nav>
+
+    <div class="dash-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-name">Admin</div>
+          <div class="user-role">Store Manager</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <!-- OVERVIEW -->
+    <div id="section-overview" class="section active">
+      <div class="page-header">
+        <h1>Sales Overview</h1>
+        <span style="font-size:.82rem;color:var(--text-light)" id="today-date"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card gold">
+          <div class="kpi-label">Today's Revenue</div>
+          <div class="kpi-value" id="kpi-revenue">Php 0</div>
+          <div class="kpi-sub" id="kpi-revenue-sub">No orders today</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Total Orders Today</div>
+          <div class="kpi-value" id="kpi-orders">0</div>
+          <div class="kpi-sub">Orders placed</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value" id="kpi-completed">0</div>
+          <div class="kpi-sub">Successfully served</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Avg. Order Value</div>
+          <div class="kpi-value" id="kpi-avg">Php 0</div>
+          <div class="kpi-sub">Per transaction</div>
+        </div>
+      </div>
+
+      <div class="sales-grid">
+        <div class="sales-chart-area">
+          <h3>Sales by Hour (Today)</h3>
+          <div class="bar-chart" id="hourly-chart"></div>
+        </div>
+        <div class="sales-chart-area">
+          <h3>Top Selling Items</h3>
+          <div id="top-items-list"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem">
+        <div class="sales-chart-area">
+          <h3>Recent Orders</h3>
+          <div id="recent-orders-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU MANAGEMENT -->
+    <div id="section-menu" class="section">
+      <div class="page-header">
+        <h1>Menu Management</h1>
+      </div>
+      <div class="menu-mgmt-grid">
+        <div class="add-item-form">
+          <h3>Add New Item</h3>
+          <div class="form-group"><label>Item Name</label><input type="text" id="new-item-name" placeholder="e.g. Matcha Latte"></div>
+          <div class="form-group"><label>Price (PHP)</label><input type="number" id="new-item-price" placeholder="120" min="1"></div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="new-item-cat">
+              <option value="hot">Hot Drinks</option>
+              <option value="iced">Iced Drinks</option>
+              <option value="blended">Blended</option>
+              <option value="food">Food & Sides</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Description</label><input type="text" id="new-item-desc" placeholder="Brief description..."></div>
+          <div class="form-group"><label>Image URL (optional)</label><input type="text" id="new-item-img" placeholder="https://..."></div>
+          <button class="btn btn-primary" style="width:100%" onclick="addMenuItem()">
+            <i class="fas fa-plus"></i> Add to Menu
+          </button>
+        </div>
+
+        <div class="item-list-card">
+          <div class="card-head">
+            <h3>Current Menu Items</h3>
+            <span style="font-size:.82rem;color:var(--text-light)" id="menu-count">Loading…</span>
+          </div>
+          <div id="admin-menu-list">
+            <div class="loader"><div class="spin"></div> Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div id="section-orders" class="section">
+      <div class="page-header">
+        <h1>Order History & Reports</h1>
+        <button class="btn btn-outline btn-sm" onclick="exportOrders()"><i class="fas fa-download"></i> Export CSV</button>
+      </div>
+      <div class="card">
+        <div id="order-history-table"></div>
+      </div>
+    </div>
+
+    <!-- PROMOTIONS -->
+    <div id="section-promotions" class="section">
+      <div class="page-header">
+        <h1>Promotions</h1>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--espresso);margin-bottom:1.5rem">Create Promotion</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Promo Name</label><input type="text" id="promo-name" placeholder="Summer Sale"></div>
+          <div class="form-group"><label>Discount (%)</label><input type="number" id="promo-discount" placeholder="10" min="1" max="100"></div>
+        </div>
+        <div class="form-group"><label>Description</label><input type="text" id="promo-desc" placeholder="Valid for all drinks..."></div>
+        <button class="btn btn-primary" onclick="addPromo()"><i class="fas fa-tag"></i> Create Promotion</button>
+      </div>
+
+      <div class="promo-grid" id="promo-grid">
+        <div class="loader"><div class="spin"></div> Loading promotions…</div>
+      </div>
+    </div>
+
+    <!-- USERS / RBAC -->
+    <div id="section-users" class="section">
+      <div class="page-header">
+        <h1>User Role Management (RBAC)</h1>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Email / User</th><th>Role</th><th>Access Level</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>admin@bigbean.com</strong></td>
+              <td><span class="badge badge-completed">Admin</span></td>
+              <td>Full Access</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>staff@bigbean.com</strong></td>
+              <td><span class="badge badge-preparing">Staff</span></td>
+              <td>Orders & Inventory</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>customer@bigbean.com</strong></td>
+              <td><span class="badge badge-pending">Customer</span></td>
+              <td>Menu & Ordering</td>
+              <td><span class="badge badge-ready">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:.8rem;color:var(--text-light);padding:1rem 0 0">Role assignments are managed via Firebase Authentication and Firestore user documents.</p>
+      </div>
+    </div>
+
+    <!-- AUDIT TRAIL -->
+    <div id="section-audit" class="section">
+      <div class="page-header">
+        <h1>Audit Trail</h1>
+      </div>
+      <div class="audit-list" id="audit-list">
+        <div class="loader"><div class="spin"></div> Loading…</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import { auth, db, onAuthStateChanged, signOut, collection, query, orderBy, getDocs, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from './firebase.js';
+import { toast, formatPrice, formatDate, formatStatus } from './firebase.js';
+
+// Check auth
+const demoMode = localStorage.getItem('bb_demo_mode') === 'true';
+const role = localStorage.getItem('bb_role');
+
+if (!demoMode) {
+  onAuthStateChanged(auth, user => {
+    if (!user || role !== 'admin') window.location.href = 'login.html';
+    else {
+      const name = localStorage.getItem('bb_user_name') || user.email;
+      document.getElementById('user-name').textContent = name;
+      document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+    }
+  });
+} else {
+  if (role !== 'admin') window.location.href = 'login.html';
+  const name = localStorage.getItem('bb_user_name') || 'Admin';
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+}
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-PH', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// Section switching
+window.showSection = function(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`section-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  
+  if (name === 'menu') loadAdminMenu();
+  if (name === 'orders') renderOrderHistory();
+  if (name === 'promotions') renderPromos();
+  if (name === 'audit') renderAudit();
+};
+
+// Logout
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  try { await signOut(auth); } catch(e) {}
+  localStorage.removeItem('bb_role');
+  localStorage.removeItem('bb_demo_mode');
+  window.location.href = 'login.html';
+});
+
+// ============ ORDERS DATA ============
+async function getAllOrders() {
+  try {
+    const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt','desc')));
+    return snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+  } catch(e) {
+    return JSON.parse(localStorage.getItem('bb_orders') || '[]').reverse();
+  }
+}
+
+// ============ OVERVIEW ============
+async function loadOverview() {
+  const orders = await getAllOrders();
+  const today = new Date().toDateString();
+
+  const todayOrders = orders.filter(o => {
+    const d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
+    return d.toDateString() === today;
+  });
+
+  const revenue = todayOrders.reduce((s, o) => s + (o.total || 0), 0);
+  const completed = todayOrders.filter(o => o.status === 'completed').length;
+  const avg = todayOrders.length ? revenue / todayOrders.length : 0;
+
+  document.getElementById('kpi-revenue').textContent = formatPrice(revenue);
+  document.getElementById('kpi-revenue-sub').textContent = `${todayOrders.length} orders today`;
+  document.getElementById('kpi-orders').textContent = todayOrders.length;
+  document.getElementById('kpi-completed').textContent = completed;
+  document.getElementById('kpi-avg').textContent = formatPrice(avg);
+
+  // Hourly chart
+  const hours = Array(24).fill(0);
+  todayOrders.forEach(o => {
+    const d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
+    hours[d.getHours()] += o.total || 0;
+  });
+
+  const max = Math.max(...hours, 1);
+  const workHours = hours.slice(7, 22);
+  const hLabels = Array.from({length:15}, (_,i) => i+7);
+
+  document.getElementById('hourly-chart').innerHTML = workHours.map((v, i) => `
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.round((v/max)*120)+4}px;background:${v>0?'var(--honey)':'var(--border)'}"></div>
+      <div class="bar-label">${hLabels[i]}h</div>
+    </div>
+  `).join('');
+
+  // Top items
+  const itemMap = {};
+  orders.forEach(o => (o.items||[]).forEach(it => {
+    if (!itemMap[it.name]) itemMap[it.name] = 0;
+    itemMap[it.name] += it.qty || it.quantity || 1;
+  }));
+  const topItems = Object.entries(itemMap).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const maxQty = Math.max(...topItems.map(i=>i[1]), 1);
+
+  document.getElementById('top-items-list').innerHTML = topItems.length ? topItems.map(([name,qty]) => `
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:3px">
+        <span style="font-weight:500">${name}</span>
+        <span style="color:var(--copper)">${qty} sold</span>
+      </div>
+      <div style="background:var(--border);border-radius:4px;height:6px">
+        <div style="background:var(--honey);height:100%;border-radius:4px;width:${Math.round(qty/maxQty*100)}%;transition:width 0.6s"></div>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--text-light);font-size:.85rem">No order data yet</p>';
+
+  // Recent orders
+  const recent = orders.slice(0, 8);
+  document.getElementById('recent-orders-table').innerHTML = recent.length ? `
+    <table class="data-table">
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody>
+        ${recent.map(o => `
+          <tr>
+            <td><strong>${o.orderId || o.id || 'N/A'}</strong></td>
+            <td>${o.customer?.name || '—'}</td>
+            <td>${(o.items||[]).length} item(s)</td>
+            <td>${formatPrice(o.total||0)}</td>
+            <td>${formatStatus(o.status)}</td>
+            <td>${o.createdAt?.toDate ? formatDate(o.createdAt) : (o.createdAt ? new Date(o.createdAt).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}) : 'Just now')}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  ` : '<p style="padding:1rem;color:var(--text-light);font-size:.85rem">No orders yet</p>';
+}
+
+// ============ MENU MANAGEMENT ============
+const STATIC_MENU = [
+  { id:'1', name:'Iced Coffee', price:95, category:'iced', available:true },
+  { id:'2', name:'Espresso', price:90, category:'hot', available:true },
+  { id:'3', name:'Frappuccino', price:135, category:'blended', available:true },
+  { id:'4', name:'Hot Latte', price:110, category:'hot', available:true },
+  { id:'5', name:'Iced Mocha', price:125, category:'iced', available:true },
+  { id:'6', name:'Cold Brew', price:120, category:'iced', available:true },
+  { id:'7', name:'Cappuccino', price:115, category:'hot', available:true },
+  { id:'8', name:'Iced Matcha Latte', price:135, category:'iced', available:true },
+  { id:'9', name:'Affogato', price:135, category:'blended', available:true },
+  { id:'10', name:'Fries', price:65, category:'food', available:true },
+  { id:'11', name:'Red Velvet Cookies', price:85, category:'food', available:true },
+];
+
+async function loadAdminMenu() {
+  const el = document.getElementById('admin-menu-list');
+  let items = [...STATIC_MENU];
+  
+  try {
+    const snap = await getDocs(collection(db, 'menu'));
+    const fs = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    if (fs.length) items = [...STATIC_MENU, ...fs];
+  } catch(e) {
+    const extra = JSON.parse(localStorage.getItem('bb_extra_menu') || '[]');
+    items = [...STATIC_MENU, ...extra];
+  }
+
+  document.getElementById('menu-count').textContent = `${items.length} items`;
+
+  el.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Price</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        ${items.map(item => `
+          <tr>
+            <td><strong>${item.name}</strong></td>
+            <td>${formatPrice(item.price)}</td>
+            <td style="text-transform:capitalize">${item.category}</td>
+            <td>${item.available !== false ? '<span class="badge badge-ready">Active</span>' : '<span class="badge badge-pending">Inactive</span>'}</td>
+            <td>
+              ${item._docId ? `
+                <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item._docId}')">
+                  <i class="fas fa-trash"></i> Remove
+                </button>
+              ` : '<span style="font-size:.75rem;color:var(--text-light)">Built-in</span>'}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+window.addMenuItem = async function() {
+  const name = document.getElementById('new-item-name').value.trim();
+  const price = parseFloat(document.getElementById('new-item-price').value);
+  const category = document.getElementById('new-item-cat').value;
+  const desc = document.getElementById('new-item-desc').value.trim();
+  const img = document.getElementById('new-item-img').value.trim();
+
+  if (!name || !price) { toast('Name and price are required', 'error'); return; }
+
+  const newItem = { name, price, category, desc, img: img || null, available: true, createdAt: serverTimestamp() };
+
+  try {
+    await addDoc(collection(db, 'menu'), newItem);
+  } catch(e) {
+    const extra = JSON.parse(localStorage.getItem('bb_extra_menu') || '[]');
+    extra.push({ ...newItem, id: 'local-' + Date.now(), createdAt: new Date().toISOString() });
+    localStorage.setItem('bb_extra_menu', JSON.stringify(extra));
+  }
+
+  addAuditLog(`Added menu item: ${name}`);
+  toast(`${name} added to menu!`, 'success');
+  document.getElementById('new-item-name').value = '';
+  document.getElementById('new-item-price').value = '';
+  document.getElementById('new-item-desc').value = '';
+  document.getElementById('new-item-img').value = '';
+  loadAdminMenu();
+};
+
+window.deleteMenuItem = async function(docId) {
+  if (!confirm('Remove this menu item?')) return;
+  try {
+    await deleteDoc(doc(db, 'menu', docId));
+    toast('Item removed', 'info');
+    addAuditLog(`Removed menu item (ID: ${docId})`);
+    loadAdminMenu();
+  } catch(e) { toast('Error removing item', 'error'); }
+};
+
+// ============ ORDER HISTORY ============
+async function renderOrderHistory() {
+  const orders = await getAllOrders();
+  const el = document.getElementById('order-history-table');
+  
+  el.innerHTML = orders.length ? `
+    <table class="data-table">
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        ${orders.map(o => `
+          <tr>
+            <td><strong>${o.orderId || 'N/A'}</strong></td>
+            <td>${o.customer?.name || '—'}</td>
+            <td>${o.customer?.phone || '—'}</td>
+            <td>${(o.items||[]).map(i=>`${i.name}×${i.qty||1}`).join(', ')}</td>
+            <td>${formatPrice(o.total||0)}</td>
+            <td>${formatStatus(o.status)}</td>
+            <td style="font-size:.78rem">${o.createdAt?.toDate ? formatDate(o.createdAt) : (o.createdAt ? new Date(o.createdAt).toLocaleString('en-PH') : '—')}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  ` : '<p style="padding:1.5rem;color:var(--text-light)">No orders recorded yet</p>';
+}
+
+window.exportOrders = async function() {
+  const orders = await getAllOrders();
+  const rows = [['Order ID','Customer','Phone','Total','Status','Date']];
+  orders.forEach(o => rows.push([
+    o.orderId||'', o.customer?.name||'', o.customer?.phone||'',
+    o.total||0, o.status||'', o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : (o.createdAt||'')
+  ]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'bigbean-orders.csv';
+  a.click();
+  toast('CSV exported!', 'success');
+};
+
+// ============ PROMOTIONS ============
+function renderPromos() {
+  const promos = JSON.parse(localStorage.getItem('bb_promos') || '[]');
+  const grid = document.getElementById('promo-grid');
+  
+  if (promos.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🏷️</div><p>No promotions created yet</p></div>';
+    return;
+  }
+  
+  grid.innerHTML = promos.map((p, i) => `
+    <div class="promo-card">
+      <div class="promo-name">${p.name}</div>
+      <div class="promo-discount">${p.discount}% OFF</div>
+      <div class="promo-desc">${p.desc}</div>
+      <div style="margin-top:1rem;display:flex;gap:.5rem">
+        <button class="btn btn-sm btn-danger" onclick="deletePromo(${i})"><i class="fas fa-trash"></i> Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.addPromo = function() {
+  const name = document.getElementById('promo-name').value.trim();
+  const discount = document.getElementById('promo-discount').value;
+  const desc = document.getElementById('promo-desc').value.trim();
+  if (!name || !discount) { toast('Fill all promo fields', 'error'); return; }
+  const promos = JSON.parse(localStorage.getItem('bb_promos') || '[]');
+  promos.push({ name, discount, desc });
+  localStorage.setItem('bb_promos', JSON.stringify(promos));
+  addAuditLog(`Created promotion: ${name} (${discount}% off)`);
+  toast('Promotion created!', 'success');
+  document.getElementById('promo-name').value = '';
+  document.getElementById('promo-discount').value = '';
+  document.getElementById('promo-desc').value = '';
+  renderPromos();
+};
+
+window.deletePromo = function(i) {
+  const promos = JSON.parse(localStorage.getItem('bb_promos') || '[]');
+  promos.splice(i, 1);
+  localStorage.setItem('bb_promos', JSON.stringify(promos));
+  toast('Promotion removed', 'info');
+  renderPromos();
+};
+
+// ============ AUDIT TRAIL ============
+function addAuditLog(action) {
+  const logs = JSON.parse(localStorage.getItem('bb_audit') || '[]');
+  logs.unshift({ action, user: localStorage.getItem('bb_user_name') || 'Admin', time: new Date().toISOString() });
+  if (logs.length > 50) logs.pop();
+  localStorage.setItem('bb_audit', JSON.stringify(logs));
+}
+
+function renderAudit() {
+  const logs = JSON.parse(localStorage.getItem('bb_audit') || '[]');
+  const el = document.getElementById('audit-list');
+  
+  if (logs.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>No audit entries yet</p></div>';
+    return;
+  }
+
+  el.innerHTML = logs.map(log => `
+    <div class="audit-row">
+      <div class="audit-time">${new Date(log.time).toLocaleString('en-PH', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="audit-action">${log.action}</div>
+      <div class="audit-user">${log.user}</div>
+    </div>
+  `).join('');
+}
+
+// Init
+loadOverview();
+</script>
+</body>
+</html>

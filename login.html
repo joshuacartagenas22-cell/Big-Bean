@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — BigBean</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--mahogany) 60%, var(--copper) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .login-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-brand .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--honey);
+    }
+
+    .login-brand .logo span { color: var(--cream); }
+    .login-brand p { color: rgba(245,230,208,0.6); font-size: 0.87rem; margin-top: 0.3rem; }
+
+    .login-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .login-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--espresso);
+      margin-bottom: 0.3rem;
+    }
+
+    .login-card .sub {
+      font-size: 0.83rem;
+      color: var(--text-light);
+      margin-bottom: 2rem;
+    }
+
+    .tab-row {
+      display: flex;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.6rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-light);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--espresso);
+      color: var(--honey);
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-mid);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.6rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--milk);
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .input-group input:focus {
+      border-color: var(--caramel);
+      box-shadow: 0 0 0 3px rgba(196,122,53,0.15);
+    }
+
+    .input-icon {
+      position: absolute;
+      bottom: 0.82rem;
+      left: 0.9rem;
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      bottom: 0.82rem;
+      right: 0.9rem;
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--espresso);
+      color: var(--honey);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+      font-family: inherit;
+    }
+
+    .login-btn:hover { background: var(--roast); transform: translateY(-1px); }
+    .login-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+    .error-msg {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: var(--radius);
+      padding: 0.7rem 1rem;
+      font-size: 0.83rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .error-msg.show { display: flex; }
+
+    .success-msg {
+      background: #dcfce7;
+      color: #15803d;
+      border-radius: var(--radius);
+      padding: 0.7rem 1rem;
+      font-size: 0.83rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .success-msg.show { display: flex; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+      color: var(--text-light);
+      font-size: 0.78rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: rgba(245,230,208,0.6);
+      font-size: 0.83rem;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--honey); }
+
+    .register-section { display: none; }
+    .register-section.active { display: block; }
+    .login-section { display: none; }
+    .login-section.active { display: block; }
+
+    .role-select-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .role-select-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-mid);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .role-select-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--milk);
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .role-select-group select:focus { border-color: var(--caramel); }
+
+    .staff-note {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-mid);
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-brand">
+    <div class="logo">Big<span>Bean</span></div>
+    <p>Staff & Admin Portal</p>
+  </div>
+
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+    <p class="sub">Sign in to access your dashboard</p>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register Staff</button>
+    </div>
+
+    <!-- ERROR / SUCCESS -->
+    <div class="error-msg" id="error-msg"><i class="fas fa-exclamation-circle"></i> <span id="error-text"></span></div>
+    <div class="success-msg" id="success-msg"><i class="fas fa-check-circle"></i> <span id="success-text"></span></div>
+
+    <!-- LOGIN FORM -->
+    <div class="login-section active" id="login-section">
+      <div class="input-group">
+        <label>Email</label>
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        <button class="eye-toggle" type="button" onclick="togglePwd('login-password', this)"><i class="fas fa-eye"></i></button>
+      </div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="register-section" id="register-section">
+      <div class="staff-note">
+        <i class="fas fa-info-circle"></i> Staff accounts must be approved by an admin. Use this form to register a new staff or manager account.
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>First Name</label>
+          <i class="fas fa-user input-icon"></i>
+          <input type="text" id="reg-fname" placeholder="Juan">
+        </div>
+        <div class="input-group">
+          <label>Last Name</label>
+          <i class="fas fa-user input-icon"></i>
+          <input type="text" id="reg-lname" placeholder="Dela Cruz">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" id="reg-email" placeholder="staff@bigbean.com">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" id="reg-password" placeholder="At least 6 characters">
+        <button class="eye-toggle" type="button" onclick="togglePwd('reg-password', this)"><i class="fas fa-eye"></i></button>
+      </div>
+      <div class="role-select-group">
+        <label>Role</label>
+        <select id="reg-role">
+          <option value="staff">Coffee Shop Staff</option>
+          <option value="admin">Store Manager / Admin</option>
+        </select>
+      </div>
+      <button class="login-btn" id="register-btn" onclick="doRegister()">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
+    </div>
+  </div>
+
+  <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to BigBean</a>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+import {
+  auth, db,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  doc, setDoc, getDoc, serverTimestamp
+} from './firebase.js';
+
+// If already logged in, redirect
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    const role = localStorage.getItem('bb_role');
+    redirectByRole(role);
+  }
+});
+
+function redirectByRole(role) {
+  if (role === 'admin') window.location.href = 'admin.html';
+  else if (role === 'staff') window.location.href = 'staff.html';
+  else window.location.href = 'index.html';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  document.getElementById('error-text').textContent = msg;
+  el.classList.add('show');
+  document.getElementById('success-msg').classList.remove('show');
+}
+
+function showSuccess(msg) {
+  const el = document.getElementById('success-msg');
+  document.getElementById('success-text').textContent = msg;
+  el.classList.add('show');
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+function clearMessages() {
+  document.getElementById('error-msg').classList.remove('show');
+  document.getElementById('success-msg').classList.remove('show');
+}
+
+window.switchTab = function(tab) {
+  clearMessages();
+  document.getElementById('login-section').classList.toggle('active', tab === 'login');
+  document.getElementById('register-section').classList.toggle('active', tab === 'register');
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+};
+
+window.togglePwd = function(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.innerHTML = `<i class="fas fa-eye${isText ? '' : '-slash'}"></i>`;
+};
+
+window.doLogin = async function() {
+  clearMessages();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  if (!email || !password) { showError('Please enter your email and password.'); return; }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> Signing in…';
+
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    // Fetch user role from Firestore
+    const snap = await getDoc(doc(db, 'users', cred.user.uid));
+    let role = 'staff';
+    let name = email;
+    if (snap.exists()) {
+      role = snap.data().role || 'staff';
+      name = snap.data().name || email;
+    }
+    localStorage.setItem('bb_role', role);
+    localStorage.setItem('bb_user_name', name);
+    localStorage.setItem('bb_user_email', email);
+    localStorage.setItem('bb_uid', cred.user.uid);
+    redirectByRole(role);
+  } catch(e) {
+    const msgs = {
+      'auth/user-not-found': 'No account found with this email.',
+      'auth/wrong-password': 'Incorrect password. Please try again.',
+      'auth/invalid-email': 'Invalid email address.',
+      'auth/too-many-requests': 'Too many attempts. Please try again later.',
+      'auth/invalid-credential': 'Invalid email or password.'
+    };
+    showError(msgs[e.code] || 'Login failed. Check your credentials.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+  }
+};
+
+window.doRegister = async function() {
+  clearMessages();
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role = document.getElementById('reg-role').value;
+
+  if (!fname || !lname || !email || !password) { showError('Please fill all fields.'); return; }
+  if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> Creating account…';
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      name: fname + ' ' + lname,
+      email,
+      role,
+      createdAt: serverTimestamp()
+    });
+    localStorage.setItem('bb_role', role);
+    localStorage.setItem('bb_user_name', fname + ' ' + lname);
+    localStorage.setItem('bb_user_email', email);
+    localStorage.setItem('bb_uid', cred.user.uid);
+    showSuccess('Account created! Redirecting…');
+    setTimeout(() => redirectByRole(role), 1200);
+  } catch(e) {
+    const msgs = {
+      'auth/email-already-in-use': 'This email is already registered.',
+      'auth/invalid-email': 'Invalid email address.',
+      'auth/weak-password': 'Password is too weak.'
+    };
+    showError(msgs[e.code] || 'Registration failed. Try again.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+  }
+};
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('login-section').classList.contains('active')) window.doLogin();
+  else window.doRegister();
+});
+</script>
+</body>
+</html>
